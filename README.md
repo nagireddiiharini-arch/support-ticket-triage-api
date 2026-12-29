@@ -10,9 +10,10 @@ A Python API that takes a support ticket and returns structured JSON:
 category, priority, summary and a suggested reply, using an LLM.
 
 ## Status
-Version 1 working: rule-based triage behind a FastAPI endpoint, with
-tests. Next step is replacing the rules with an LLM call that returns
-the same structured output, then deploying to a public URL.
+Version 2 working: LLM triage with strict JSON output and validation,
+with a rule-based fallback when no API key is set or the LLM call fails.
+The response includes a `source` field (`llm` or `rules`) so it is
+always clear which path answered. Deploy-ready via render.yaml.
 
 ## Tech
 Python, FastAPI, LLM structured output, PyTest
@@ -29,7 +30,25 @@ Then open http://127.0.0.1:8000/docs and try POST /triage with:
 {"text": "My login stopped working and my whole team is locked out. Urgent!"}
 ```
 
+## Enable the LLM path
+Set an API key in your environment (never commit it):
+```
+export LLM_API_KEY=your-key-here
+export LLM_MODEL=gpt-4o-mini
+```
+Any OpenAI-compatible endpoint works via LLM_BASE_URL. Without a key,
+the rule-based fallback answers instead.
+
 ## Run the tests
 ```
 python -m pytest
 ```
+
+## Run the eval
+```
+python -m evals.run_eval
+```
+12 labelled synthetic tickets. Current rule-based score: category
+12/12, priority 12/12. Small synthetic set, so treat it as a smoke
+test, not a production accuracy claim. The next eval step is messier,
+realistic tickets where keyword rules fail and the LLM has to earn it.
