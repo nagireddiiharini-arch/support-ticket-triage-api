@@ -17,6 +17,7 @@ class TicketOut(BaseModel):
     priority: str
     summary: str
     suggested_reply: str
+    source: str
 
 
 @app.get("/health")
