@@ -48,11 +48,23 @@ def summarise(text: str, limit: int = 120) -> str:
     return cleaned[: limit - 3].rstrip() + "..."
 
 
-def triage_ticket(text: str) -> dict:
+def rule_based_triage(text: str) -> dict:
     category = classify(text)
     return {
         "category": category,
         "priority": priority(text),
         "summary": summarise(text),
         "suggested_reply": SUGGESTED_REPLIES[category],
+        "source": "rules",
     }
+
+
+def triage_ticket(text: str) -> dict:
+    """Try the LLM first; fall back to rules if it is unavailable."""
+    from app.llm import llm_triage
+
+    result = llm_triage(text)
+    if result is not None:
+        result["source"] = "llm"
+        return result
+    return rule_based_triage(text)
